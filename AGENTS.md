@@ -1,37 +1,22 @@
-# Agent guide — design QA with PixelJury
+# Agent guide: design QA with PixelJury
 
-For AI coding agents (Claude Code, Codex, Cursor, Windsurf, etc.). If you build or change a
-frontend in this repo (or any repo that vendors this guide), **verify your work with PixelJury
-before you call a UI task done.**
+For AI coding agents. If you build or change a frontend in this repo, or in a repo that vendors this guide, check your work with PixelJury before you call the UI task done.
 
-## The loop
-
-1. Make sure the app is running and note its URL (e.g. `http://localhost:3000`).
-2. Score it:
-   ```bash
-   npx pixeljury review <url>
-   ```
-   Auth options (no separate API key needed for the first two):
-   - `--provider claude-code` — use your Claude Code login (incl. a Pro/Max subscription)
-   - `--provider codex` — use your Codex/ChatGPT login (individual use; see note below)
-   - `--provider anthropic|openai|gemini` — a metered API key
-   - `--provider mock` — deterministic checks only (no model, no key)
-3. Read `pixeljury/fix-prompt.md` and apply **every** item, hard-fails first.
-4. Re-run `npx pixeljury review <url>`.
-5. Repeat until **0 hard fails** and **score ≥ 85** (or the threshold the user set).
-6. Report the before → after score to the user.
+1. Start the app and note its URL.
+2. Score it with `npx pixeljury review <url>`. Reviews render the page in Chromium, so run them where a browser is allowed. Choose a provider:
+   - `--provider mock`: deterministic checks only, with no model or key. Start here.
+   - `--provider anthropic|openai|gemini`: a metered API key. Use this for automation and CI.
+   - `--provider claude-code` or `--provider codex`: your own CLI login, for a person running a review by hand. Don't start a nested agent CLI from inside an agent session.
+3. Apply the fixes in `pixeljury/fix-prompt.md` that belong to your task, hard fails first, then review again.
+4. Stop when there are no hard fails and the score is at least 85 (or the user's threshold), or after two rounds of fixes.
+5. Report the score before and after, and anything still failing.
 
 ## Rules
 
-- Hard fails (contrast, mobile overflow at 390px, sub-44px touch targets) are non-negotiable —
-  fix them first; they cap the whole score.
-- Do not reintroduce slop tropes: gradient hero, emoji-as-icons, Inter as the primary font,
-  rounded card + left-border accent stripe, >3 identical repeated cards, "AI-powered" badge copy.
-- Commit to one coherent aesthetic direction. Less is more — every element earns its place.
+- Fix hard fails first, because they cap the whole score: contrast, overflow at 390px, and touch targets under 44px.
+- Don't reintroduce slop: gradient hero, emoji as icons, Inter as the primary font, rounded cards with a left accent stripe, more than three identical cards, "AI-powered" badges.
+- Commit to one coherent look, and remove what doesn't earn its place.
 
 ## Note on `--provider codex`
 
-OpenAI recommends API-key auth for programmatic/CI use and advises against subscription auth in
-public/CI contexts. `--provider codex` runs your own local `codex` CLI with your own login and
-draws from your shared Codex quota — fine for individual use on your machine; prefer
-`--provider openai` for automation.
+OpenAI recommends API-key auth for automation and advises against subscription auth in public or CI use. `--provider codex` runs your local `codex` with your own login and quota.
